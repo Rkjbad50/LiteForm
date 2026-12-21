@@ -1,0 +1,26 @@
+# Built application files
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Local configuration & release signing (never commit secrets)
+local.properties
+keystore.properties
+*.jks
+*.keystore
+keystore/
+
+# Gradle
+.gradle/
+build/
+app/build/
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Kotlin daemon logs
+.kotlin/
+

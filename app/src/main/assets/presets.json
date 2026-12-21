@@ -1,0 +1,113 @@
+{
+  "exams": [
+    {
+      "id": "sample_ssc_cgl",
+      "name": "SSC CGL (Sample)",
+      "notes": "Sample values only. Always verify on the latest official notification.",
+      "items": [
+        {
+          "id": "ssc_cgl_photo",
+          "label": "Photo",
+          "type": "image",
+          "maxKb": 50,
+          "minKb": 20,
+          "widthPx": 100,
+          "heightPx": 120,
+          "allowedFormats": ["JPEG"],
+          "notes": "Verify dimensions and KB range on official notification."
+        },
+        {
+          "id": "ssc_cgl_sig",
+          "label": "Signature",
+          "type": "image",
+          "maxKb": 20,
+          "minKb": 10,
+          "widthPx": 140,
+          "heightPx": 60,
+          "allowedFormats": ["JPEG"],
+          "notes": "Plain white background recommended."
+        },
+        {
+          "id": "ssc_cgl_doc",
+          "label": "Document PDF",
+          "type": "pdf",
+          "maxKb": 200,
+          "minKb": null,
+          "widthPx": null,
+          "heightPx": null,
+          "allowedFormats": ["PDF"],
+          "notes": "Keep text sharp and readable."
+        }
+      ]
+    },
+    {
+      "id": "sample_ssc_chsl",
+      "name": "SSC CHSL (Sample)",
+      "notes": "Sample values only. Always verify on the latest official notification.",
+      "items": [
+        {
+          "id": "ssc_chsl_photo",
+          "label": "Photo",
+          "type": "image",
+          "maxKb": 50,
+          "minKb": 20,
+          "widthPx": 350,
+          "heightPx": 450,
+          "allowedFormats": ["JPEG"],
+          "notes": "Verify exact requirements before uploading."
+        },
+        {
+          "id": "ssc_chsl_sig",
+          "label": "Signature",
+          "type": "image",
+          "maxKb": 20,
+          "minKb": 10,
+          "widthPx": 400,
+          "heightPx": 200,
+          "allowedFormats": ["JPEG"],
+          "notes": "Sign clearly with dark ink."
+        }
+      ]
+    },
+    {
+      "id": "sample_ibps",
+      "name": "IBPS Clerk (Sample)",
+      "notes": "Sample values only. Always verify on the latest official notification.",
+      "items": [
+        {
+          "id": "ibps_photo",
+          "label": "Photo",
+          "type": "image",
+          "maxKb": 50,
+          "minKb": 20,
+          "widthPx": 200,
+          "heightPx": 230,
+          "allowedFormats": ["JPEG"],
+          "notes": "Recent passport style photo."
+        },
+        {
+          "id": "ibps_sig",
+          "label": "Signature",
+          "type": "image",
+          "maxKb": 20,
+          "minKb": 10,
+          "widthPx": 140,
+          "heightPx": 60,
+          "allowedFormats": ["JPEG"],
+          "notes": "Do not sign in capital letters."
+        },
+        {
+          "id": "ibps_decl",
+          "label": "Declaration",
+          "type": "image",
+          "maxKb": 100,
+          "minKb": 50,
+          "widthPx": 800,
+          "heightPx": 400,
+          "allowedFormats": ["JPEG"],
+          "notes": "Handwritten declaration scan."
+        }
+      ]
+    }
+  ]
+}

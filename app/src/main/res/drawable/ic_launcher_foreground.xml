@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Back tilted card representing pages/PDF stack -->
+    <path
+        android:fillColor="#38FFFFFF"
+        android:pathData="M42,30 L74,30 C77.3,30 80,32.7 80,36 L80,70 C80,73.3 77.3,76 74,76 L42,76 C38.7,76 36,73.3 36,70 L36,36 C36,32.7 38.7,30 42,30 Z" />
+    <!-- Front crisp white document/photo card -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,36 L68,36 C71.3,36 74,38.7 74,42 L74,74 C74,77.3 71.3,80 68,80 L34,80 C30.7,80 28,77.3 28,74 L28,42 C28,38.7 30.7,36 34,36 Z" />
+    <!-- Stylized LiteForm mountain/photo frame inside card -->
+    <path
+        android:fillColor="#FF2442C6"
+        android:pathData="M36,64 L44,54 L51,61 L58,52 L66,64 Z" />
+    <!-- Small cobalt sun dot -->
+    <path
+        android:fillColor="#FF2442C6"
+        android:pathData="M41,47 m-3.2,0 a3.2,3.2 0,1 0,6.4 0 a3.2,3.2 0,1 0,-6.4 0" />
+    <!-- Signature highlighter yellow ruler bar across bottom of card -->
+    <path
+        android:fillColor="#FFFFD84D"
+        android:pathData="M36,68 L66,68 C67.7,68 69,69.3 69,71 C69,72.7 67.7,74 66,74 L36,74 C34.3,74 33,72.7 33,71 C33,69.3 34.3,68 36,68 Z" />
+    <!-- Dark precision marker tick on the yellow ruler -->
+    <path
+        android:fillColor="#FF0F1722"
+        android:pathData="M53,66 L56,66 L56,76 L53,76 Z" />
+</vector>
