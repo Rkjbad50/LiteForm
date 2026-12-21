@@ -1,8 +1,9 @@
 # LiteForm
 
-**LiteForm** is a fully offline Android toolkit for images, PDFs, and text.
-Everything is processed on your device — the app has **no internet permission**
-and never uploads your files.
+**LiteForm** is an offline-first Android toolkit for images, PDFs, and text.
+All file processing happens on your device and your files are **never uploaded**.
+The only network use is the optional in-app updater, which contacts GitHub
+Releases to check for and download a newer LiteForm.
 
 Download the latest build from [GitHub Releases](https://github.com/Rkjbad50/LiteForm/releases).
 
@@ -24,10 +25,20 @@ Download the latest build from [GitHub Releases](https://github.com/Rkjbad50/Lit
 Outputs are saved to **`Downloads/LiteForm`** on your device, and every result
 screen supports open / share / save-again.
 
+### In-app updater
+
+LiteForm silently checks the latest [GitHub Release](https://github.com/Rkjbad50/LiteForm/releases)
+on launch (and on demand via **About → Check for updates**). If a newer version
+exists, you get release notes + download size, a progress-bar download of the
+release APK, and the system installer — no browser trip needed. Dismissing the
+prompt leaves an **Update** pill on the Home bar to reopen it later.
+
 ## Privacy
 
-- **No `INTERNET` permission.** All processing is on-device.
-- The only permission requested is `CAMERA` (optional in-app camera for Images to PDF).
+- All file processing is on-device; user files are never uploaded anywhere.
+- `INTERNET` is used **only** by the in-app updater (GitHub Releases API + APK download).
+- `CAMERA` is requested only for the optional in-app camera (Images to PDF).
+- `REQUEST_INSTALL_PACKAGES` lets the updater open the system installer for a downloaded update APK (Android still asks you to confirm, and you may need to allow installs once in Settings).
 - Files are read via the Android photo picker / document picker and written via MediaStore.
 
 ## Tech stack
@@ -57,6 +68,7 @@ app/src/main/java/com/liteform/app/
 ├── core/
 │   ├── files/             # FilePicker, FileSaver (MediaStore), FileInfo, CameraCapture
 │   ├── ui/                # ToolScaffold, FilePickerCard, ResultCard, ProgressSheet, SizeRuler…
+│   ├── update/            # UpdateChecker (GitHub Releases check/download/install), version compare
 │   └── work/              # ToolRunner (progress/cancellation), ToolResult, ProgressState
 ├── engine/
 │   ├── image/             # ImageCompressor, ImageConverter, ImageResizer
@@ -76,7 +88,7 @@ with R8 + resource shrinking (PdfBox/CameraX keep rules in `app/proguard-rules.p
 Requirements: JDK 17 and the Android SDK (API 34).
 
 ```bash
-# Unit tests (16 tests: image compressor/resizer, PDF N-up ranges, text engines)
+# Unit tests (22 tests: image compressor/resizer, PDF N-up ranges, text engines, updater version logic)
 ./gradlew testDebugUnitTest
 
 # Debug APK
@@ -112,9 +124,9 @@ Note: v1.0.1 is signed with a new LiteForm key — if you installed v1.0.0
 
 ## Installation
 
-Download `LiteForm-v1.0.1.apk` from the [v1.0.1 release](https://github.com/Rkjbad50/LiteForm/releases/tag/v1.0.1),
+Download `LiteForm-v1.0.2.apk` from the [v1.0.2 release](https://github.com/Rkjbad50/LiteForm/releases/tag/v1.0.2),
 allow installs from your browser/files app, and open the APK.
-Package: `com.liteform.app` · Version: `1.0.1` (versionCode 2) · Size: ~10.5 MB
+Package: `com.liteform.app` · Version: `1.0.2` (versionCode 3) · Size: ~10.5 MB
 
 ## License
 

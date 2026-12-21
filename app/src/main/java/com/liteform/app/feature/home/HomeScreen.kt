@@ -1,5 +1,6 @@
 package com.liteform.app.feature.home
 
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Compress
 import androidx.compose.material.icons.rounded.DataObject
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LockOpen
@@ -45,6 +47,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,6 +69,8 @@ import com.liteform.app.appOkColor
 import com.liteform.app.appOkSoftColor
 import com.liteform.app.appSurface2Color
 import com.liteform.app.appText3Color
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 data class ToolItem(
     val route: String,
@@ -145,6 +151,21 @@ fun HomeScreen(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var showAbout by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val updateViewModel: UpdateViewModel = viewModel()
+    val updateState by updateViewModel.uiState.collectAsStateWithLifecycle()
+
+    // Silent update check on launch; only an available update interrupts the user.
+    LaunchedEffect(Unit) {
+        updateViewModel.checkForUpdate(manual = false)
+    }
+    LaunchedEffect(updateState.message) {
+        val msg = updateState.message
+        if (msg != null) {
+            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+            updateViewModel.consumeMessage()
+        }
+    }
     val listState = rememberLazyListState()
     val showTopDivider by remember {
         derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 12 }
@@ -173,7 +194,11 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.background)
             ) {
-                FixedHomeBar(onAboutClick = { showAbout = true })
+                FixedHomeBar(
+                    onAboutClick = { showAbout = true },
+                    showUpdate = updateState.info != null && updateState.phase == UpdatePhase.IDLE,
+                    onUpdateClick = { updateViewModel.showAvailableDialog() }
+                )
                 HorizontalDivider(
                     thickness = 1.dp,
                     color = if (showTopDivider) appLineColor() else Color.Transparent
@@ -262,10 +287,21 @@ fun HomeScreen(
             title = { Text("LiteForm") },
             text = {
                 Text(
-                    "Version 1.0.1\n\nAll processing is done on your device. LiteForm has no internet permission and never uploads your files."
+                    "Version 1.0.2\n\nAll file processing is done on your device and your files are never uploaded. LiteForm only connects to GitHub to check for and download updates."
                 )
             },
             confirmButton = {
+                Button(
+                    onClick = {
+                        showAbout = false
+                        updateViewModel.checkForUpdate(manual = true)
+                    },
+                    shape = AppTokens.ButtonShape
+                ) {
+                    Text("Check for updates")
+                }
+            },
+            dismissButton = {
                 Button(
                     onClick = { showAbout = false },
                     shape = AppTokens.ButtonShape
@@ -275,10 +311,42 @@ fun HomeScreen(
             }
         )
     }
+
+    when (updateState.phase) {
+        UpdatePhase.CHECKING -> CheckingUpdateDialog(onCancel = { updateViewModel.cancelRunning() })
+        UpdatePhase.AVAILABLE -> updateState.info?.let { info ->
+            UpdateAvailableDialog(
+                info = info,
+                currentVersion = updateViewModel.currentVersion,
+                onLater = { updateViewModel.dismissDialog() },
+                onDownload = { updateViewModel.downloadUpdate() }
+            )
+        }
+        UpdatePhase.DOWNLOADING -> UpdateDownloadingDialog(
+            percent = updateState.percent,
+            onCancel = { updateViewModel.cancelRunning() }
+        )
+        UpdatePhase.DOWNLOADED -> {
+            val file = updateState.downloadedFile
+            val info = updateState.info
+            if (file != null && info != null) {
+                UpdateReadyDialog(
+                    info = info,
+                    onLater = { updateViewModel.dismissDialog() },
+                    onInstall = { updateViewModel.installDownloaded(file) }
+                )
+            }
+        }
+        UpdatePhase.IDLE -> Unit
+    }
 }
 
 @Composable
-private fun FixedHomeBar(onAboutClick: () -> Unit) {
+private fun FixedHomeBar(
+    onAboutClick: () -> Unit,
+    showUpdate: Boolean = false,
+    onUpdateClick: () -> Unit = {}
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -313,10 +381,35 @@ private fun FixedHomeBar(onAboutClick: () -> Unit) {
                         modifier = Modifier.size(13.dp)
                     )
                     Text(
-                        text = "Offline",
+                        text = "On-device",
                         style = MaterialTheme.typography.labelMedium,
                         color = appOkColor()
                     )
+                }
+            }
+            if (showUpdate) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.clickable { onUpdateClick() }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Download,
+                            contentDescription = "Update available",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Text(
+                            text = "Update",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
             IconButton(onClick = onAboutClick) {
