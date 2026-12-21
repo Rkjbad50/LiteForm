@@ -13,24 +13,23 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.File
 
 enum class UpdatePhase {
-    IDLE, CHECKING, AVAILABLE, DOWNLOADING, DOWNLOADED
+    IDLE, CHECKING, AVAILABLE
 }
 
 data class UpdateUiState(
     val phase: UpdatePhase = UpdatePhase.IDLE,
     /** Latest known update — retained after dismissing so the Home "Update" pill can reopen it. */
     val info: UpdateInfo? = null,
-    val percent: Int = 0,
     /** One-shot message for a Toast (manual check results / errors). Consumed via [consumeMessage]. */
-    val message: String? = null,
-    val downloadedFile: File? = null
+    val message: String? = null
 )
 
 /**
- * In-app updater driven by the latest GitHub Release of Rkjbad50/LiteForm.
+ * Update notifier driven by the latest GitHub Release of Rkjbad50/LiteForm.
+ * It only *checks* for a newer version and opens the release page in the
+ * browser — it never downloads an APK and never installs anything itself.
  * Only ever contacts GitHub; user files are never uploaded.
  */
 class UpdateViewModel(application: Application) : AndroidViewModel(application) {
@@ -46,11 +45,9 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
 
     /** [manual] checks surface "up to date"/error feedback; silent checks fail quietly. */
     fun checkForUpdate(manual: Boolean) {
-        if (_uiState.value.phase == UpdatePhase.CHECKING ||
-            _uiState.value.phase == UpdatePhase.DOWNLOADING
-        ) return
+        if (_uiState.value.phase == UpdatePhase.CHECKING) return
         runningJob?.cancel()
-        _uiState.update { it.copy(phase = UpdatePhase.CHECKING, percent = 0) }
+        _uiState.update { it.copy(phase = UpdatePhase.CHECKING) }
         runningJob = viewModelScope.launch {
             try {
                 val info = UpdateChecker.fetchLatestUpdate(currentVersion)
@@ -75,47 +72,14 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun downloadUpdate() {
-        val info = _uiState.value.info ?: return
-        if (_uiState.value.phase == UpdatePhase.DOWNLOADING) return
-        runningJob?.cancel()
-        _uiState.update { it.copy(phase = UpdatePhase.DOWNLOADING, percent = 0) }
-        runningJob = viewModelScope.launch {
-            try {
-                val file = UpdateChecker.downloadApk(appContext, info) { percent ->
-                    _uiState.update { state ->
-                        if (state.phase == UpdatePhase.DOWNLOADING && percent != state.percent) {
-                            state.copy(percent = percent)
-                        } else state
-                    }
-                }
-                _uiState.update {
-                    it.copy(phase = UpdatePhase.DOWNLOADED, percent = 100, downloadedFile = file)
-                }
-            } catch (e: CancellationException) {
-                _uiState.update { it.copy(phase = UpdatePhase.AVAILABLE, percent = 0) }
-            } catch (_: Exception) {
-                _uiState.update { it.copy(phase = UpdatePhase.AVAILABLE, percent = 0) }
-                _uiState.update { it.copy(message = "Download failed. Please try again.") }
-            }
-        }
-    }
-
-    fun cancelRunning() {
+    fun cancelChecking() {
         runningJob?.cancel()
         runningJob = null
-        _uiState.update { state ->
-            when (state.phase) {
-                UpdatePhase.DOWNLOADING -> state.copy(phase = UpdatePhase.AVAILABLE, percent = 0)
-                UpdatePhase.CHECKING -> state.copy(phase = UpdatePhase.IDLE)
-                else -> state
-            }
-        }
+        _uiState.update { it.copy(phase = UpdatePhase.IDLE) }
     }
 
     /** Dismisses the dialog but keeps [UpdateUiState.info] so the Home pill can reopen it. */
     fun dismissDialog() {
-        if (_uiState.value.phase == UpdatePhase.DOWNLOADING) return
         _uiState.update { it.copy(phase = UpdatePhase.IDLE) }
     }
 
@@ -125,20 +89,12 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    /** Starts installation, or sends the user to Settings first if installs aren't allowed yet. */
-    fun installDownloaded(file: File) {
-        if (!UpdateChecker.canRequestInstalls(appContext)) {
-            UpdateChecker.openInstallPermissionSettings(appContext)
-            _uiState.update {
-                it.copy(message = "Allow LiteForm to install apps, then return here and tap Install again.")
-            }
-            return
-        }
-        val opened = UpdateChecker.openInstaller(appContext, file)
-        if (opened) {
-            dismissDialog()
-        } else {
-            _uiState.update { it.copy(message = "Couldn't open the installer. Please try again.") }
+    /** Opens the GitHub release page in the user's browser to download the update manually. */
+    fun openReleasePage() {
+        val info = _uiState.value.info ?: return
+        val opened = UpdateChecker.openReleasePage(appContext, info.htmlUrl)
+        if (!opened) {
+            _uiState.update { it.copy(message = "Couldn't open the release page. Please try again.") }
         }
     }
 

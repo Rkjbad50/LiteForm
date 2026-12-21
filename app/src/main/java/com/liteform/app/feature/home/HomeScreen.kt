@@ -287,7 +287,7 @@ fun HomeScreen(
             title = { Text("LiteForm") },
             text = {
                 Text(
-                    "Version 1.0.2\n\nAll file processing is done on your device and your files are never uploaded. LiteForm only connects to GitHub to check for and download updates."
+                    "Version 1.0.2\n\nAll file processing is done on your device and your files are never uploaded. LiteForm only connects to GitHub to check whether a newer version exists; downloads and installs are always done by you in the browser."
                 )
             },
             confirmButton = {
@@ -313,29 +313,14 @@ fun HomeScreen(
     }
 
     when (updateState.phase) {
-        UpdatePhase.CHECKING -> CheckingUpdateDialog(onCancel = { updateViewModel.cancelRunning() })
+        UpdatePhase.CHECKING -> CheckingUpdateDialog(onCancel = { updateViewModel.cancelChecking() })
         UpdatePhase.AVAILABLE -> updateState.info?.let { info ->
             UpdateAvailableDialog(
                 info = info,
                 currentVersion = updateViewModel.currentVersion,
                 onLater = { updateViewModel.dismissDialog() },
-                onDownload = { updateViewModel.downloadUpdate() }
+                onOpenReleasePage = { updateViewModel.openReleasePage() }
             )
-        }
-        UpdatePhase.DOWNLOADING -> UpdateDownloadingDialog(
-            percent = updateState.percent,
-            onCancel = { updateViewModel.cancelRunning() }
-        )
-        UpdatePhase.DOWNLOADED -> {
-            val file = updateState.downloadedFile
-            val info = updateState.info
-            if (file != null && info != null) {
-                UpdateReadyDialog(
-                    info = info,
-                    onLater = { updateViewModel.dismissDialog() },
-                    onInstall = { updateViewModel.installDownloaded(file) }
-                )
-            }
         }
         UpdatePhase.IDLE -> Unit
     }

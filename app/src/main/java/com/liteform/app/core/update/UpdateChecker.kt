@@ -4,19 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.provider.Settings
-import androidx.core.content.FileProvider
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
-import kotlin.coroutines.coroutineContext
 
 data class ReleaseAsset(
     val name: String,
@@ -57,12 +50,18 @@ fun compareVersions(a: String, b: String): Int {
     return 0
 }
 
-/** Picks the APK to download: prefer a LiteForm APK, otherwise the first APK asset. */
+/** Picks the APK asset reported for the release: prefer a LiteForm APK, otherwise the first APK. */
 fun pickApkAsset(assets: List<ReleaseAsset>): ReleaseAsset? {
     val apks = assets.filter { it.name.lowercase().endsWith(".apk") && it.downloadUrl.isNotBlank() }
     return apks.firstOrNull { it.name.contains("LiteForm", ignoreCase = true) } ?: apks.firstOrNull()
 }
 
+/**
+ * Update *notifier* only: checks GitHub Releases for a newer version and opens
+ * the release page in the user's browser. LiteForm deliberately never downloads
+ * an APK itself and never requests install permission — the user downloads and
+ * installs updates manually through the browser, like any normal APK install.
+ */
 object UpdateChecker {
 
     const val REPO_OWNER = "Rkjbad50"
@@ -137,74 +136,10 @@ object UpdateChecker {
         )
     }
 
-    /**
-     * Downloads the release APK into `cacheDir/updates/`, reporting 0..100 progress.
-     * Deletes the partial file on cancellation or failure.
-     */
-    suspend fun downloadApk(
-        context: Context,
-        info: UpdateInfo,
-        onProgress: (Int) -> Unit
-    ): File = withContext(Dispatchers.IO) {
-        val targetDir = File(context.cacheDir, "updates").apply { mkdirs() }
-        val safeName = info.asset.name.replace(Regex("[^A-Za-z0-9._-]"), "_")
-        val target = File(targetDir, safeName.ifBlank { "LiteForm-update.apk" })
-        if (target.exists()) target.delete()
-
-        val connection = (URL(info.asset.downloadUrl).openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 15_000
-            readTimeout = 60_000
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "LiteForm-Android")
-        }
-        try {
-            val code = connection.responseCode
-            if (code !in 200..299) throw IOException("Download failed (HTTP $code)")
-            val total = connection.contentLengthLong.takeIf { it > 0 } ?: info.asset.sizeBytes
-            var downloaded = 0L
-            connection.inputStream.use { input ->
-                FileOutputStream(target).use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    while (true) {
-                        coroutineContext.ensureActive()
-                        val read = input.read(buffer)
-                        if (read < 0) break
-                        output.write(buffer, 0, read)
-                        downloaded += read
-                        if (total > 0) {
-                            onProgress(((downloaded * 100) / total).toInt().coerceIn(0, 100))
-                        }
-                    }
-                }
-            }
-            onProgress(100)
-            target
-        } catch (e: CancellationException) {
-            target.delete()
-            throw e
-        } catch (e: Exception) {
-            target.delete()
-            throw e
-        } finally {
-            connection.disconnect()
-        }
-    }
-
-    fun canRequestInstalls(context: Context): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
-            context.packageManager.canRequestPackageInstalls()
-
-    /** Opens the system install prompt for a downloaded APK. Returns false if no activity handles it. */
-    fun openInstaller(context: Context, apkFile: File): Boolean {
-        val uri = FileProvider.getUriForFile(
-            context,
-            "${context.packageName}.fileprovider",
-            apkFile
-        )
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    /** Opens the GitHub release page in the user's browser. Returns false if no browser handles it. */
+    fun openReleasePage(context: Context, htmlUrl: String): Boolean {
+        if (htmlUrl.isBlank()) return false
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(htmlUrl)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return try {
@@ -212,24 +147,6 @@ object UpdateChecker {
             true
         } catch (_: Exception) {
             false
-        }
-    }
-
-    /** Opens Settings so the user can allow LiteForm to install APKs (Android 8+). */
-    fun openInstallPermissionSettings(context: Context) {
-        val intent = Intent(
-            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-            Uri.parse("package:${context.packageName}")
-        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try {
-            context.startActivity(intent)
-        } catch (_: Exception) {
-            runCatching {
-                context.startActivity(
-                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            }
         }
     }
 }

@@ -2,8 +2,10 @@
 
 **LiteForm** is an offline-first Android toolkit for images, PDFs, and text.
 All file processing happens on your device and your files are **never uploaded**.
-The only network use is the optional in-app updater, which contacts GitHub
-Releases to check for and download a newer LiteForm.
+The only network use is the optional update notifier, which contacts GitHub
+Releases to check whether a newer LiteForm exists. LiteForm never downloads
+or installs APKs itself — updates are downloaded and installed by you,
+manually, through the browser.
 
 Download the latest build from [GitHub Releases](https://github.com/Rkjbad50/LiteForm/releases).
 
@@ -25,20 +27,21 @@ Download the latest build from [GitHub Releases](https://github.com/Rkjbad50/Lit
 Outputs are saved to **`Downloads/LiteForm`** on your device, and every result
 screen supports open / share / save-again.
 
-### In-app updater
+### Update notifier
 
 LiteForm silently checks the latest [GitHub Release](https://github.com/Rkjbad50/LiteForm/releases)
 on launch (and on demand via **About → Check for updates**). If a newer version
-exists, you get release notes + download size, a progress-bar download of the
-release APK, and the system installer — no browser trip needed. Dismissing the
-prompt leaves an **Update** pill on the Home bar to reopen it later.
+exists, you get the release notes + download size and a button that opens the
+release page in your browser, where you download and install the APK yourself.
+LiteForm itself never downloads an APK and holds no install permission.
+Dismissing the prompt leaves an **Update** pill on the Home bar to reopen it later.
 
 ## Privacy
 
 - All file processing is on-device; user files are never uploaded anywhere.
-- `INTERNET` is used **only** by the in-app updater (GitHub Releases API + APK download).
+- `INTERNET` is used **only** by the update notifier (GitHub Releases API version check — no APK download, no uploads).
 - `CAMERA` is requested only for the optional in-app camera (Images to PDF).
-- `REQUEST_INSTALL_PACKAGES` lets the updater open the system installer for a downloaded update APK (Android still asks you to confirm, and you may need to allow installs once in Settings).
+- LiteForm holds **no** install permission and never installs anything itself; updates are installed manually by the user from the browser download.
 - Files are read via the Android photo picker / document picker and written via MediaStore.
 
 ## Tech stack
@@ -68,7 +71,7 @@ app/src/main/java/com/liteform/app/
 ├── core/
 │   ├── files/             # FilePicker, FileSaver (MediaStore), FileInfo, CameraCapture
 │   ├── ui/                # ToolScaffold, FilePickerCard, ResultCard, ProgressSheet, SizeRuler…
-│   ├── update/            # UpdateChecker (GitHub Releases check/download/install), version compare
+│   ├── update/            # UpdateChecker (GitHub Releases version check + browser link), version compare
 │   └── work/              # ToolRunner (progress/cancellation), ToolResult, ProgressState
 ├── engine/
 │   ├── image/             # ImageCompressor, ImageConverter, ImageResizer

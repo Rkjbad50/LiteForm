@@ -2,15 +2,12 @@ package com.liteform.app.feature.home
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,7 +45,7 @@ fun UpdateAvailableDialog(
     info: UpdateInfo,
     currentVersion: String,
     onLater: () -> Unit,
-    onDownload: () -> Unit
+    onOpenReleasePage: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onLater,
@@ -72,63 +69,17 @@ fun UpdateAvailableDialog(
                     Spacer(Modifier.height(12.dp))
                     Text(text = notes, style = MaterialTheme.typography.bodySmall)
                 }
-            }
-        },
-        confirmButton = {
-            Button(onClick = onDownload, shape = AppTokens.ButtonShape) {
-                Text("Download & install")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onLater) { Text("Later") }
-        }
-    )
-}
-
-@Composable
-fun UpdateDownloadingDialog(percent: Int, onCancel: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = { /* use Cancel */ },
-        title = { Text("Downloading update…") },
-        text = {
-            Column(Modifier.fillMaxWidth()) {
-                LinearProgressIndicator(
-                    progress = { percent / 100f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                )
+                Spacer(Modifier.height(12.dp))
                 Text(
-                    text = if (percent > 0) "$percent%" else "Please wait…",
-                    style = MaterialTheme.typography.bodyMedium
+                    text = "LiteForm doesn't download or install updates itself — tapping below opens the GitHub release page in your browser, where you can download and install it manually.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onCancel) { Text("Cancel") }
-        }
-    )
-}
-
-@Composable
-fun UpdateReadyDialog(
-    info: UpdateInfo,
-    onLater: () -> Unit,
-    onInstall: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onLater,
-        title = { Text("LiteForm ${info.latestVersion} downloaded") },
-        text = {
-            Text(
-                text = "The update is ready to install. Your files and settings remain unchanged; the app will restart after updating.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-        },
         confirmButton = {
-            Button(onClick = onInstall, shape = AppTokens.ButtonShape) {
-                Text("Install now")
+            Button(onClick = onOpenReleasePage, shape = AppTokens.ButtonShape) {
+                Text("View release")
             }
         },
         dismissButton = {
