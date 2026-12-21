@@ -262,7 +262,7 @@ fun HomeScreen(
             title = { Text("LiteForm") },
             text = {
                 Text(
-                    "Version 1.0.0\n\nAll processing is done on your device. LiteForm has no internet permission and never uploads your files."
+                    "Version 1.0.1\n\nAll processing is done on your device. LiteForm has no internet permission and never uploads your files."
                 )
             },
             confirmButton = {

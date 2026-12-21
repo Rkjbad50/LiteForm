@@ -105,13 +105,16 @@ Create a keystore once with:
 keytool -genkeypair -v -keystore keystore/liteform-release.jks -alias liteform -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-The GitHub release APK for v1.0.0 is signed with the maintainer's release key.
+The GitHub release APKs are signed with the maintainer's LiteForm release key
+(certificate DN `CN=LiteForm, OU=Mobile, O=LiteForm, L=India, ST=IN, C=IN`).
+Note: v1.0.1 is signed with a new LiteForm key — if you installed v1.0.0
+(signed with the previous key), uninstall it first before installing v1.0.1.
 
 ## Installation
 
-Download `LiteForm-v1.0.0.apk` from the [v1.0.0 release](https://github.com/Rkjbad50/LiteForm/releases/tag/v1.0.0),
+Download `LiteForm-v1.0.1.apk` from the [v1.0.1 release](https://github.com/Rkjbad50/LiteForm/releases/tag/v1.0.1),
 allow installs from your browser/files app, and open the APK.
-Package: `com.liteform.app` · Version: `1.0.0` (versionCode 1) · Size: ~10.5 MB
+Package: `com.liteform.app` · Version: `1.0.1` (versionCode 2) · Size: ~10.5 MB
 
 ## License
 
