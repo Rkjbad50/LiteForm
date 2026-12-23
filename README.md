@@ -29,12 +29,14 @@ screen supports open / share / save-again.
 
 ### Update notifier
 
-LiteForm silently checks the latest [GitHub Release](https://github.com/Rkjbad50/LiteForm/releases)
-on launch (and on demand via **About → Check for updates**). If a newer version
-exists, you get the release notes + download size and a button that opens the
-release page in your browser, where you download and install the APK yourself.
-LiteForm itself never downloads an APK and holds no install permission.
-Dismissing the prompt leaves an **Update** pill on the Home bar to reopen it later.
+LiteForm checks the latest [GitHub Release](https://github.com/Rkjbad50/LiteForm/releases)
+**in the background, at most once every 24 hours**, on the first cold start of
+the day. It never pops up a dialog on its own: if a newer version exists, only
+a passive **Update** pill appears on the Home bar — tapping it shows the
+release notes + download size and opens the release page in your browser,
+where you download and install the APK yourself. Navigating back to Home
+never re-triggers a check. **About → Check for updates** checks immediately on
+demand. LiteForm itself never downloads an APK and holds no install permission.
 
 ## Privacy
 
@@ -91,7 +93,7 @@ with R8 + resource shrinking (PdfBox/CameraX keep rules in `app/proguard-rules.p
 Requirements: JDK 17 and the Android SDK (API 34).
 
 ```bash
-# Unit tests (22 tests: image compressor/resizer, PDF N-up ranges, text engines, updater version logic)
+# Unit tests (27 tests: image compressor/resizer, PDF N-up ranges, text engines, updater version + 24h-throttle logic)
 ./gradlew testDebugUnitTest
 
 # Debug APK
@@ -127,9 +129,9 @@ Note: v1.0.1 is signed with a new LiteForm key — if you installed v1.0.0
 
 ## Installation
 
-Download `LiteForm-v1.0.2.apk` from the [v1.0.2 release](https://github.com/Rkjbad50/LiteForm/releases/tag/v1.0.2),
+Download `LiteForm-v1.0.3.apk` from the [v1.0.3 release](https://github.com/Rkjbad50/LiteForm/releases/tag/v1.0.3),
 allow installs from your browser/files app, and open the APK.
-Package: `com.liteform.app` · Version: `1.0.2` (versionCode 3) · Size: ~10.5 MB
+Package: `com.liteform.app` · Version: `1.0.3` (versionCode 4) · Size: ~10.5 MB
 
 ## License
 

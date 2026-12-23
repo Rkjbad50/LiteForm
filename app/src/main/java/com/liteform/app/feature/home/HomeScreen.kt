@@ -155,7 +155,9 @@ fun HomeScreen(
     val updateViewModel: UpdateViewModel = viewModel()
     val updateState by updateViewModel.uiState.collectAsStateWithLifecycle()
 
-    // Silent update check on launch; only an available update interrupts the user.
+    // Background update check: throttled to once per 24h inside the ViewModel and
+    // never shows a dialog — an available update only appears as the passive
+    // "Update" pill above. Re-entering Home (back from a tool) is a no-op.
     LaunchedEffect(Unit) {
         updateViewModel.checkForUpdate(manual = false)
     }
@@ -287,7 +289,7 @@ fun HomeScreen(
             title = { Text("LiteForm") },
             text = {
                 Text(
-                    "Version 1.0.2\n\nAll file processing is done on your device and your files are never uploaded. LiteForm only connects to GitHub to check whether a newer version exists; downloads and installs are always done by you in the browser."
+                    "Version 1.0.3\n\nAll file processing is done on your device and your files are never uploaded. LiteForm only connects to GitHub to check whether a newer version exists; downloads and installs are always done by you in the browser."
                 )
             },
             confirmButton = {
